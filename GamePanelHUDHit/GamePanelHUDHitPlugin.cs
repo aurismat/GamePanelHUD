@@ -15,6 +15,7 @@ namespace GamePanelHUDHit
 {
     [BepInPlugin("com.kmyuhkyuk.GamePanelHUDHit", "GamePanelHUDHit", "3.4.0")]
     [BepInDependency("com.kmyuhkyuk.GamePanelHUDCore", "3.4.0")]
+    [BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency)]
     [EFTConfigurationPluginAttributes("https://hub.sp-tarkov.com/files/file/652-game-panel-hud", @"localized\hit")]
     public partial class GamePanelHUDHitPlugin : BaseUnityPlugin
     {
@@ -38,8 +39,12 @@ namespace GamePanelHUDHit
             _ArmorComponentHelper.ApplyDamage.Add(this, nameof(ApplyDamage),
                 HarmonyPatchType.ILManipulator);
 
-            //Coop
+            //Coop - KmyTarkovApi method (for non-Fika co-op)
             _PlayerHelper.ObservedCoopApplyShot?.Add(this, nameof(CoopApplyShot));
+
+            //Fika - Direct patch for Fika's ObservedCoopPlayer
+            var harmony = new Harmony("com.kmyuhkyuk.GamePanelHUDHit.Fika");
+            TryPatchFika(harmony);
         }
 
         private static void BaseApplyDamageInfo(DamageInfoStruct damageInfo, EBodyPart bodyPartType,
